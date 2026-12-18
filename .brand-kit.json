@@ -1,0 +1,20 @@
+{
+	"name": "detect-external-link",
+	"platform": "npm",
+	"description": "Node.js plugin that checks a link and tells you whether the URL is internal or external.",
+	"accent": "#5EEAD4",
+	"author": {
+		"name": "TrunkCode",
+		"url": "https://www.trunkcode.com/"
+	},
+	"homepage": "https://www.npmjs.com/package/detect-external-link",
+	"topics": [
+		"external-links",
+		"internal-links",
+		"links",
+		"nodejs",
+		"npm-package",
+		"url"
+	],
+	"license": "MIT"
+}
