@@ -1,11 +1,13 @@
-# detect-external-link
+![detect-external-link](https://raw.githubusercontent.com/trunkcode/detect-external-link/main/.github/assets/banner.png)
+
+Node.js plugin that checks a link and tells you whether the URL is internal or external.
 
 [![NPM version][npm-image]][npm-url]
 [![Downloads][downloads-image]][npm-url]
 [![AppVeyor Build Status][appveyor-image]][appveyor-url]
 [![Downloads][jsdelivr-image]][jsdelivr-url]
 
-JavaScript plugin that analyzes the given link and determines if the URL is internal or external. To ensure accuracy, please include a list of specified hosts that should be marked as internal. This way, the plugin can effectively differentiate between internal and external links based on the provided hosts list.
+Pass the hosts that count as internal, so it can tell internal and external links apart.
 
 ## Install
 
