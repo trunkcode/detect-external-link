@@ -33,7 +33,10 @@
     "detection",
     "external-link"
   ],
-  "author": "TrunkCode <support@trunkcode.com>",
+  "author": {
+    "name": "TrunkCode",
+    "url": "https://www.trunkcode.com/"
+  },
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/trunkcode/detect-external-link/issues"
