@@ -2,6 +2,7 @@
 	"name": "detect-external-link",
 	"platform": "npm",
 	"description": "Node.js plugin that checks a link and tells you whether the URL is internal or external.",
+	"tagline": "Tell internal links from external ones",
 	"accent": "#5EEAD4",
 	"author": {
 		"name": "TrunkCode",
