@@ -41,7 +41,7 @@
   "bugs": {
     "url": "https://github.com/trunkcode/detect-external-link/issues"
   },
-  "homepage": "https://github.com/trunkcode/detect-external-link#readme",
+  "homepage": "https://www.trunkcode.com/products/detect-external-link/",
   "runkitExampleFilename": "runkitExample.js",
   "devDependencies": {
     "@eslint/js": "10.0.1",
