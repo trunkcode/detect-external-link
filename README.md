@@ -4,10 +4,10 @@ Node.js plugin that checks a link and tells you whether the URL is internal or e
 
 [![NPM version][npm-image]][npm-url]
 [![Downloads][downloads-image]][npm-url]
-[![AppVeyor Build Status][appveyor-image]][appveyor-url]
+[![CI][ci-image]][ci-url]
 [![Downloads][jsdelivr-image]][jsdelivr-url]
 
-Pass the hosts that count as internal, so it can tell internal and external links apart.
+Pass the hosts that count as internal, so it can tell internal and external links apart. It works in Node.js 18 or newer and in modern browsers.
 
 ## Install
 
@@ -29,42 +29,57 @@ For vanilla HTML in modern browsers, import `detect-external-link` from jsDelivr
 <script type="module">
 import detectExternalLink from 'https://cdn.jsdelivr.net/npm/detect-external-link@2/+esm';
 
-console.log(detectExternalLink('http://test.example2.com/test/abc/', {
-  'hosts': [
-    'http://example.com',
-    'http://test.example.com'
-  ]
-}));
+console.log(detectExternalLink('https://other.com/page/', { hosts: ['example.com'] }));
 </script>
 ```
+
 ## Usage
 
 ```javascript
-import detectExternalLink from '/js/index.js';
+import detectExternalLink from 'detect-external-link';
 
-const link = 'http://test.example2.com/test/abc/';
-const linkOptions = {
-  'hosts': [
-    'http://example.com',
-    'http://test.example.com'
-  ]
+const options = {
+  hosts: ['example.com', '*.example.com']
 };
 
-console.log(detectExternalLink(link, linkOptions));
+detectExternalLink('https://other.com/page/', options);     // true
+detectExternalLink('https://example.com/page/', options);   // false
+detectExternalLink('https://blog.example.com/', options);   // false
+detectExternalLink('/page/', options);                      // false
 ```
 
-## Parameters
+With CommonJS:
 
-| Attributes |  Type | Required | Default |                 Description                |
-|:----------:|:-----:|:--------:|:-------:|:------------------------------------------:|
-|    hosts   | Array |    Yes   |    []   | Site hostname(s) to detect external links. |
+```javascript
+const detectExternalLink = require('detect-external-link').default;
+
+console.log(detectExternalLink('https://other.com/page/', { hosts: ['example.com'] }));
+```
+
+It returns `true` for an external link and `false` for everything else:
+
+- Relative links (`/page/`, `../page/`, `#top`, `?a=1`) and links to a host in `hosts` are internal.
+- `mailto:`, `tel:`, `ftp:` and other non-web links return `false`.
+- Text that isn't a valid link, and a first argument that isn't text, return `false` instead of throwing an error.
+
+## Options
+
+| Option | Type | Required | Default | Description |
+|:------:|:----:|:--------:|:-------:|:------------|
+| hosts | Array or text | No | `[]` | Hosts that count as internal. |
+
+Write each host with or without the protocol, port or path: `example.com`, `https://example.com/` and `example.com:8080` all mean `example.com`. Ports are ignored.
+
+- `www.example.com` and `example.com` are different hosts: list both if both are yours.
+- `*.example.com` matches every subdomain, such as `blog.example.com`, but not `example.com` itself.
+- Without `hosts`, or with an empty list, every full `http` or `https` link is external.
 
 [npm-image]: https://img.shields.io/npm/v/detect-external-link.svg
 [npm-url]: https://www.npmjs.com/package/detect-external-link
 [downloads-image]: https://img.shields.io/npm/dm/detect-external-link.svg
 
-[appveyor-url]: https://ci.appveyor.com/project/trunkcode/detect-external-link
-[appveyor-image]: https://img.shields.io/appveyor/ci/trunkcode/detect-external-link.svg?label=appveyor
+[ci-url]: https://github.com/trunkcode/detect-external-link/actions/workflows/ci.yml
+[ci-image]: https://github.com/trunkcode/detect-external-link/actions/workflows/ci.yml/badge.svg
 
 [jsdelivr-image]: https://img.shields.io/jsdelivr/npm/hm/detect-external-link
 [jsdelivr-url]: https://www.jsdelivr.com/package/npm/detect-external-link

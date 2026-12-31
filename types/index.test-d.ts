@@ -1,22 +1,13 @@
-'use strict';
+import { expectType, expectError } from 'tsd';
+import detectExternalLink, { configOptions } from './index';
 
-import detectExternalLink from './index';
+expectType<boolean>(detectExternalLink('https://example.com'));
+expectType<boolean>(detectExternalLink('https://example.com', {}));
+expectType<boolean>(detectExternalLink('https://example.com', { hosts: 'example.com' }));
+expectType<boolean>(detectExternalLink('https://example.com', { hosts: ['example.com', '*.example.com'] }));
 
-const multipleHosts = {
-  'hosts': [
-    'http://example.com',
-    'http://test.example.com',
-  ]
-};
-const singleHost = {
-  'hosts': ['http://example.com']
-};
-const testLink = 'https://example.com';
+const options: configOptions = { hosts: ['http://example.com', 'http://test.example.com'] };
+expectType<boolean>(detectExternalLink('/a', options));
 
-if (singleHost) {
-	console.log(detectExternalLink(testLink, singleHost));
-}
-
-if (multipleHosts) {
-	console.log(detectExternalLink(testLink, multipleHosts));
-}
+expectError(detectExternalLink('https://example.com', { hosts: 42 }));
+expectError(detectExternalLink());

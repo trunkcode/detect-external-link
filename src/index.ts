@@ -1,34 +1,50 @@
-import * as types from '../types/index.d';
+import type { configOptions } from '../types/index.d';
 
-export default function detectExternalLink (linkToCheck: string, options: types.configOptions): boolean {
-  const configHosts: Array<string> = [];
-  const finalConfig: types.configOptions = Object.assign({}, options);
+// Relative links resolve against this host, which can never be a real one (.invalid is reserved).
+const BASE_HOST = 'relative.invalid';
 
-  let isExternal = false;
-  let linkOrigin = '';
+function parseUrl (value: string, base?: string): URL | null {
+  try {
+    return new URL(value, base);
+  } catch {
+    return null;
+  }
+}
 
-  if (finalConfig.hosts) {
-    let singleHost: string;
-    for (singleHost of finalConfig.hosts) {
-      if (singleHost.indexOf('http://') === 0 || singleHost.indexOf('https://') === 0) {
-        configHosts.push(new URL(singleHost).hostname);
-      } else {
-        configHosts.push(singleHost);
-      }
+// The hostname of a `hosts` entry, written with or without a protocol, port or path.
+function getHostname (host: string): string {
+  const value = host.trim();
+  const url = /^https?:\/\//i.test(value) ? value : `https://${value.replace(/^\/\//, '')}`;
+
+  return parseUrl(url)?.hostname.replace(/\.$/, '') ?? '';
+}
+
+export default function detectExternalLink (linkToCheck: string, options: configOptions = {}): boolean {
+  if (typeof linkToCheck !== 'string') {
+    return false;
+  }
+
+  const link = parseUrl(linkToCheck, `https://${BASE_HOST}`);
+  if (!link || !/^https?:$/.test(link.protocol) || link.hostname === BASE_HOST) {
+    return false;
+  }
+
+  const hostname = link.hostname.replace(/\.$/, '');
+  // Some browsers encode a space or other invalid character in the host instead of rejecting the link.
+  if (!/^(?:[a-z0-9_.-]+|\[[0-9a-f:.]+\])$/.test(hostname)) {
+    return false;
+  }
+
+  const hosts = ([] as unknown[]).concat(options?.hosts ?? [])
+    .filter((host): host is string => typeof host === 'string');
+
+  return !hosts.some((host) => {
+    if (host.trim().startsWith('*.')) {
+      const domain = getHostname(host.trim().slice(2));
+
+      return domain !== '' && hostname.endsWith(`.${domain}`);
     }
-  }
 
-  if (linkToCheck.indexOf('http://') === 0 || linkToCheck.indexOf('https://') === 0) {
-    linkOrigin = new URL(linkToCheck).hostname;
-  } else if (linkToCheck.indexOf('//') === 0) {
-    linkOrigin = new URL('https:' + linkToCheck).hostname;
-  }
-
-  if (linkOrigin) {
-    if (configHosts.length === 0 || configHosts.indexOf(linkOrigin) === -1) {
-      isExternal = true;
-    }
-  }
-
-  return isExternal;
+    return getHostname(host) === hostname;
+  });
 }
